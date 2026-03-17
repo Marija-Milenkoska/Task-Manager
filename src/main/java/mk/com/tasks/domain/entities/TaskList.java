@@ -3,6 +3,7 @@ package mk.com.tasks.domain.entities;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -18,8 +19,9 @@ public class TaskList {
     private String title;
     @Column(name = "description")
     private String description;
-    @OneToMany(mappedBy = "taskList", cascade = {CascadeType.REMOVE, CascadeType.PERSIST})
-    private List<Task> tasks;
+    @OneToMany(mappedBy = "taskList", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Task> tasks = new ArrayList<>();
+
     @Column(name = "created", nullable = false)
     private LocalDateTime created;
     @Column(name = "updated", nullable = false)
@@ -32,9 +34,20 @@ public class TaskList {
         this.id = id;
         this.title = title;
         this.description = description;
-        this.tasks = tasks;
+        this.tasks = tasks != null ? tasks : new ArrayList<>();
         this.created = created;
         this.updated = updated;
+    }
+
+    @PrePersist
+    public void onCreate() {
+        this.created = LocalDateTime.now();
+        this.updated = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    public void onUpdate() {
+        this.updated = LocalDateTime.now();
     }
 
     public UUID getId() {
@@ -88,25 +101,13 @@ public class TaskList {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        TaskList taskList = (TaskList) o;
-        return Objects.equals(id, taskList.id) && Objects.equals(title, taskList.title) && Objects.equals(description, taskList.description) && Objects.equals(tasks, taskList.tasks) && Objects.equals(created, taskList.created) && Objects.equals(updated, taskList.updated);
+        if (!(o instanceof TaskList taskList)) return false;
+        return Objects.equals(id, taskList.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, title, description, tasks, created, updated);
+        return Objects.hash(id);
     }
 
-    @Override
-    public String toString() {
-        return "TaskList{" +
-                "id=" + id +
-                ", title='" + title + '\'' +
-                ", description='" + description + '\'' +
-                ", tasks=" + tasks +
-                ", created=" + created +
-                ", updated=" + updated +
-                '}';
-    }
 }

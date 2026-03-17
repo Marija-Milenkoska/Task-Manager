@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Task List Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f4f6f8;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        input, textarea, select, button {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        a {
+            text-decoration: none;
+            color: #1565c0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a th:href="@{/}">← Back to Task Lists</a>
+
+    <div class="card">
+        <h1 th:text="${taskList.title}"></h1>
+        <p th:text="${taskList.description}"></p>
+        <p><strong>Total Tasks:</strong> <span th:text="${taskList.count}"></span></p>
+        <p><strong>Progress:</strong> <span th:text="${taskList.progress}"></span></p>
+    </div>
+
+    <div class="card">
+        <h2>Create New Task</h2>
+        <form th:action="@{/task-lists/{id}/tasks(id=${taskList.id})}" th:object="${taskDto}" method="post">
+            <input type="text" th:field="*{title}" placeholder="Task title" required>
+            <textarea th:field="*{description}" placeholder="Task description"></textarea>
+            <input type="datetime-local" th:field="*{dueDate}">
+
+            <select th:field="*{priority}">
+                <option value="">Select priority</option>
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+            </select>
+
+            <select th:field="*{status}">
+                <option value="">Select status</option>
+                <option value="OPEN">OPEN</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="CLOSED">CLOSED</option>
+            </select>
+
+            <button type="submit" class="btn">Create Task</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Tasks</h2>
+
+        <div th:if="${#lists.isEmpty(tasks)}">
+            <p>No tasks in this list.</p>
+        </div>
+
+        <div th:each="task : ${tasks}" style="margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 15px;">
+            <p><strong>Title:</strong> <span th:text="${task.title}"></span></p>
+            <p><strong>Description:</strong> <span th:text="${task.description}"></span></p>
+            <p><strong>Due Date:</strong> <span th:text="${task.dueDate}"></span></p>
+            <p><strong>Status:</strong> <span th:text="${task.status}"></span></p>
+            <p><strong>Priority:</strong> <span th:text="${task.priority}"></span></p>
+
+            <form th:action="@{/tasks/{id}/delete(id=${task.id})}" method="post">
+                <input type="hidden" name="taskListId" th:value="${taskList.id}">
+                <button type="submit" class="delete-btn">Delete Task</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

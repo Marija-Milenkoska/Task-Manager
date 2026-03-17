@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Lists</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f4f6f8;
+        }
+
+        h1, h2 {
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        input, textarea, button {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        a {
+            text-decoration: none;
+            color: #1565c0;
+            font-weight: bold;
+        }
+
+        .delete-btn {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .create-btn {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .inline-form {
+            display: inline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Task Lists</h1>
+
+    <div class="card">
+        <h2>Create New Task List</h2>
+        <form th:action="@{/task-lists}" th:object="${taskListDto}" method="post">
+            <input type="text" th:field="*{title}" placeholder="Enter title" required>
+            <textarea th:field="*{description}" placeholder="Enter description"></textarea>
+            <button type="submit" class="create-btn">Create Task List</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>All Task Lists</h2>
+
+        <div th:if="${#lists.isEmpty(taskLists)}">
+            <p>No task lists yet.</p>
+        </div>
+
+        <div th:each="taskList : ${taskLists}" style="margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 15px;">
+            <p><strong>Title:</strong> <span th:text="${taskList.title}"></span></p>
+            <p><strong>Description:</strong> <span th:text="${taskList.description}"></span></p>
+            <p><strong>Total Tasks:</strong> <span th:text="${taskList.count}"></span></p>
+            <p><strong>Progress:</strong> <span th:text="${taskList.progress}"></span></p>
+
+            <a th:href="@{/task-lists/{id}(id=${taskList.id})}">View Details</a>
+
+            <form th:action="@{/task-lists/{id}/delete(id=${taskList.id})}" method="post" class="inline-form">
+                <button type="submit" class="delete-btn">Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

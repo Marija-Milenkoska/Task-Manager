@@ -1,5 +1,7 @@
 package mk.com.tasks.domain.entities;
 
 public enum TaskStatus {
-    OPEN, CLOSED
+    OPEN,
+    IN_PROGRESS,
+    CLOSED
 }

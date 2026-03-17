@@ -19,8 +19,10 @@ public class Task {
     private String description;
     @Column(name = "due_date")
     private LocalDateTime dueDate;
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private TaskStatus status;
+    @Enumerated(EnumType.STRING)
     @Column(name = "priority", nullable = false)
     private TaskPriority priority;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -45,7 +47,22 @@ public class Task {
         this.created = created;
         this.updated = updated;
     }
+    @PrePersist
+    public void onCreate() {
+        this.created = LocalDateTime.now();
+        this.updated = LocalDateTime.now();
+        if (this.status == null) {
+            this.status = TaskStatus.OPEN;
+        }
+        if (this.priority == null) {
+            this.priority = TaskPriority.MEDIUM;
+        }
+    }
 
+    @PreUpdate
+    public void onUpdate() {
+        this.updated = LocalDateTime.now();
+    }
     public UUID getId() {
         return id;
     }
@@ -121,29 +138,14 @@ public class Task {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Task task = (Task) o;
-        return Objects.equals(id, task.id) && Objects.equals(title, task.title) && Objects.equals(description, task.description) && Objects.equals(dueDate, task.dueDate) && status == task.status && priority == task.priority && Objects.equals(taskList, task.taskList) && Objects.equals(created, task.created) && Objects.equals(updated, task.updated);
+        if (!(o instanceof Task task)) return false;
+        return Objects.equals(id, task.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, title, description, dueDate, status, priority, taskList, created, updated);
+        return Objects.hash(id);
     }
 
-    @Override
-    public String toString() {
-        return "Task{" +
-                "id=" + id +
-                ", title='" + title + '\'' +
-                ", description='" + description + '\'' +
-                ", dueDate=" + dueDate +
-                ", status=" + status +
-                ", priority=" + priority +
-                ", taskList=" + taskList +
-                ", created=" + created +
-                ", updated=" + updated +
-                '}';
-    }
 }
 
